@@ -1,0 +1,47 @@
+-- Services
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+-- ฟังก์ชันตรวจสอบและดึงตำแหน่งตัวละคร
+local function getCharacterPosition(player)
+    local character = player.Character
+    if not character then return nil end
+    
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    
+    if rootPart and humanoid and humanoid.Health > 0 then
+        return rootPart.Position
+    end
+    
+    return nil
+end
+
+-- ฟังก์ชันเทเลพอร์ตตัวละครไปยังพิกัดเป้าหมาย (รองรับ Edge Cases ป้องกันการติดกำแพง)
+local function teleportCharacter(player, targetPosition)
+    local character = player.Character
+    if not character then return false end
+    
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    if rootPart then
+        -- ขยับขึ้นเล็กน้อยเพื่อกันไม่ให้จมลงไปในพื้น
+        local safePosition = targetPosition + Vector3.new(0, 3, 0)
+        rootPart.CFrame = CFrame.new(safePosition)
+        return true
+    end
+    
+    return false
+end
+
+-- ตัวอย่างการใช้งาน: ติดตามผู้เล่นในเซิร์ฟเวอร์
+Players.PlayerAdded:Connect(function(player)
+    player.CharacterAdded:Connect(function(character)
+        print("โหลดตัวละครของ " .. player.Name .. " สำเร็จ!")
+    end)
+end)
+
+-- ส่งออกฟังก์ชันให้ใช้งานร่วมกับระบบอื่นได้อย่างไร้รอยต่อ
+return {
+    GetPosition = getCharacterPosition,
+    Teleport = teleportCharacter
+}
